@@ -125,6 +125,51 @@ add_task(async function test_fetch_items_url_complex_options() {
   sandbox.restore();
 });
 
+add_task(async function test_fetch_items_url_team_review_requested() {
+  info("should include team review requests when enabled");
+
+  let sandbox = sinon.createSandbox();
+
+  let instance = getGithubProviderForTest(sandbox, {
+    authorMe: false,
+    assignedMe: false,
+    reviewRequested: false,
+    teamReviewRequested: true,
+    type: "pull-requests",
+  });
+
+  instance.state.isJsonApi = true;
+
+  instance.fetch.resolves({
+    status: 200,
+    text: "<html></html>",
+  });
+
+  const result = await instance.fetchItems();
+  Assert.notEqual(
+    result,
+    "zen-live-folder-github-no-filter",
+    "Team review requests alone should count as an enabled filter"
+  );
+
+  const fetchedUrl = new URL(instance.fetch.firstCall.args[0]);
+  const terms = fetchedUrl.searchParams
+    .get("q")
+    .replace(/[()]/g, "")
+    .split(" ");
+
+  Assert.ok(
+    terms.includes("review-requested:@me"),
+    "Should include review-requested"
+  );
+  Assert.ok(
+    !terms.includes("user-review-requested:@me"),
+    "Should NOT include user-review-requested"
+  );
+
+  sandbox.restore();
+});
+
 add_task(async function test_html_parsing_logic() {
   info("should parse HTML and return structured items");
 

@@ -35,7 +35,8 @@ export class nsGithubLiveFolderProvider extends nsZenLiveFolderProvider {
       const hasAnyFilterEnabled =
         (this.state.options.authorMe ?? false) ||
         (this.state.options.assignedMe ?? true) ||
-        (this.state.options.reviewRequested ?? false);
+        (this.state.options.reviewRequested ?? false) ||
+        (this.state.options.teamReviewRequested ?? false);
 
       if (!hasAnyFilterEnabled) {
         return "zen-live-folder-github-no-filter";
@@ -286,6 +287,12 @@ export class nsGithubLiveFolderProvider extends nsZenLiveFolderProvider {
         value: "user-review-requested:@me",
         enabled: this.state.options.reviewRequested ?? false,
       },
+      {
+        // GitHub has no team-only qualifier for @me, so this also matches
+        // PRs where review was requested from the user directly.
+        value: "review-requested:@me",
+        enabled: this.state.options.teamReviewRequested ?? false,
+      },
     ];
 
     const excluded = this.state.options.repoExcludes;
@@ -354,6 +361,12 @@ export class nsGithubLiveFolderProvider extends nsZenLiveFolderProvider {
         l10nId: "zen-live-folder-github-option-review-requested",
         key: "reviewRequested",
         checked: this.state.options.reviewRequested ?? false,
+        hidden: this.state.type === "issues",
+      },
+      {
+        l10nId: "zen-live-folder-github-option-team-review-requested",
+        key: "teamReviewRequested",
+        checked: this.state.options.teamReviewRequested ?? false,
         hidden: this.state.type === "issues",
       },
       {
